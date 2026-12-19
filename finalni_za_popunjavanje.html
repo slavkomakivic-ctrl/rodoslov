@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>РОДОСЛОВ ПОРОДИЦЕ МАКИВИЋ — Хоризонтални приказ и A0/A1 штампа</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Промјенљиве за топлу живописну тему */
+    :root {
+      --bg-canvas: #f8f3e8;
+      --bg-header: rgba(254, 250, 242, 0.96);
+      --bg-card: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #57534e;
+      --border-subtle: #e2d6c1;
+      --dot-color: rgba(146, 114, 72, 0.18);
+      --highlight-color: #991b1b;
+      --highlight-glow: rgba(153, 27, 27, 0.28);
+      --spouse-bg: #fff1f2;
+      --spouse-border: #fecdd3;
+      --spouse-text: #9f1239;
+      --married-bg: #fef3c7;
+      --married-border: #fde68a;
+      --married-text: #92400e;
+      --note-bg: #f5f0e6;
+      --note-text: #57534e;
+    }
+
+    /* Промјенљиве за тамну ноћно-златну тему */
+    body.theme-dark {
+      --bg-canvas: #0f172a;
+      --bg-header: rgba(15, 23, 42, 0.96);
+      --bg-card: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-subtle: #334155;
+      --dot-color: rgba(251, 191, 36, 0.15);
+      --highlight-color: #fbbf24;
+      --highlight-glow: rgba(251, 191, 36, 0.35);
+      --spouse-bg: rgba(244, 63, 94, 0.18);
+      --spouse-border: rgba(251, 113, 133, 0.42);
+      --spouse-text: #fda4af;
+      --married-bg: rgba(245, 158, 11, 0.22);
+      --married-border: rgba(251, 191, 36, 0.44);
+      --married-text: #fcd34d;
+      --note-bg: rgba(15, 23, 42, 0.72);
+      --note-text: #cbd5e1;
+    }
+
+    body {
+      font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-serif-title {
+      font-family: 'Noto Serif', Georgia, serif;
+    }
+
+    /* Радна површина са померањем и зумирањем */
+    #viewport {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 196px);
+      min-height: 480px;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(217, 119, 6, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 76%, rgba(4, 120, 87, 0.08), transparent 45%),
+        radial-gradient(circle at 1px 1px, var(--dot-color) 1.2px, transparent 0);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    #stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      padding: 52px 72px;
+    }
+
+    /* SVG слој за криве линије повезивања */
+    #connectors-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .connector-path {
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: 0.85;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .connector-path.active-lineage {
+      stroke: var(--highlight-color) !important;
+      stroke-width: 3.8;
+      opacity: 1;
+      filter: drop-shadow(0 0 5px var(--highlight-glow));
+    }
+
+    .connector-path.dimmed {
+      opacity: 0.16;
+    }
+
+    /* Хоризонтална структура: чвор лијево, потомци десно */
+    .h-branch {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .h-children {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      margin-left: 64px;
+      position: relative;
+    }
+
+    /* Картица појединца или брачног пара */
+    .member-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--branch-border, var(--border-subtle));
+      border-left: 6px solid var(--branch-color, #047857);
+      border-radius: 14px;
+      padding: 11px 16px;
+      min-width: 224px;
+      width: max-content;
+      max-width: 360px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      background-image: linear-gradient(135deg, var(--branch-tint, transparent) 0%, transparent 65%);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+
+    body.theme-dark .member-card {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .member-card:hover {
+      transform: translateX(3px) translateY(-1px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    .member-card.root-card {
+      border-left-width: 6px;
+      border-color: #991b1b;
+      background-image: linear-gradient(135deg, rgba(153, 27, 27, 0.15) 0%, rgba(217, 119, 6, 0.14) 100%);
+      box-shadow: 0 8px 24px rgba(153, 27, 27, 0.2);
+    }
+
+    .member-card.active-lineage {
+      border-color: var(--highlight-color) !important;
+      border-left-color: var(--highlight-color) !important;
+      box-shadow: 0 0 0 3px var(--highlight-glow), 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .member-card.selected-focus {
+      box-shadow: 0 0 0 4px var(--highlight-glow), 0 12px 26px rgba(15, 23, 42, 0.22);
+    }
+
+    .member-card.search-hit {
+      border-color: #0d9488 !important;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.35);
+    }
+
+    .member-card.dimmed {
+      opacity: 0.24;
+    }
+
+    .spouse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 2.5px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      background-color: var(--spouse-bg);
+      border: 1px solid var(--spouse-border);
+      color: var(--spouse-text);
+    }
+
+    .years-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      background-color: var(--note-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .married-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 6px;
+      padding: 2.5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      background-color: var(--married-bg);
+      border: 1px solid var(--married-border);
+      color: var(--married-text);
+    }
+
+    .note-box {
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.35;
+      background-color: var(--note-bg);
+      color: var(--note-text);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toggle-btn {
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 25px;
+      height: 25px;
+      border-radius: 9999px;
+      background: var(--branch-color, #047857);
+      color: #ffffff;
+      border: 2px solid var(--bg-card);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .toggle-btn:hover {
+      transform: translateY(-50%) scale(1.12);
+      filter: brightness(1.08);
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #1e293b !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #viewport {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        cursor: default !important;
+      }
+      #stage {
+        position: relative !important;
+        transform: scale(0.65) !important;
+        transform-origin: top left !important;
+        padding: 12px !important;
+      }
+      .toggle-btn {
+        display: none !important;
+      }
+      .member-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Горња контролна трака -->
+  <header
+    class="no-print backdrop-blur-md border-b px-3 py-3 sm:px-6 shadow-sm z-20 transition-colors"
+    style="background-color: var(--bg-header); border-color: var(--border-subtle);"
+  >
+    <div class="max-w-7xl mx-auto flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-red-900 via-amber-600 to-emerald-700 flex items-center justify-center text-amber-50 font-serif-title font-bold text-lg shadow-md">
+            М
+          </div>
+          <div>
+            <h1 class="font-serif-title text-lg sm:text-2xl font-bold tracking-wide">
+              РОДОСЛОВ ПОРОДИЦЕ МАКИВИЋ
+            </h1>
+            <p id="header-subtitle" class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
+              Потомци Стојака • Хоризонтални приказ и извоз за A0 / A1 штампу
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            id="btn-export-svg"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-red-900 to-amber-700 hover:from-red-800 hover:to-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 cursor-pointer"
+            title="Преузми бесконачно оштар векторски SVG плакат за A0 или A1 формат"
+          >
+            Преузми SVG (A0/A1 вектор)
+          </button>
+
+          <button
+            id="btn-export-png"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 cursor-pointer"
+            title="Генериши и преузми PNG слику високе резолуције (300 DPI за A1 формат)"
+          >
+            Преузми PNG (A1 — 300 DPI)
+          </button>
+
+          <button
+            id="btn-theme"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle);"
+          >
+            Тамна ноћно-златна тема
+          </button>
+
+          <button
+            id="btn-expand-all"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition active:scale-95 cursor-pointer"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle);"
+          >
+            Рашири све
+          </button>
+
+          <button
+            id="btn-collapse-main"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition active:scale-95 cursor-pointer"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle);"
+          >
+            Скупи гране
+          </button>
+
+          <div
+            class="flex items-center border rounded-xl overflow-hidden"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle);"
+          >
+            <button
+              id="btn-zoom-out"
+              type="button"
+              class="px-2.5 py-2 text-sm font-bold hover:opacity-75 transition cursor-pointer"
+              title="Умањи приказ"
+              aria-label="Умањи приказ"
+            >
+              −
+            </button>
+            <span id="zoom-label" class="px-2 text-xs font-semibold min-w-[48px] text-center">
+              90%
+            </span>
+            <button
+              id="btn-zoom-in"
+              type="button"
+              class="px-2.5 py-2 text-sm font-bold hover:opacity-75 transition cursor-pointer"
+              title="Увећај приказ"
+              aria-label="Увећај приказ"
+            >
+              +
+            </button>
+          </div>
+
+          <button
+            id="btn-fit"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition active:scale-95 cursor-pointer"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle);"
+          >
+            Прилагоди екрану
+          </button>
+        </div>
+      </div>
+
+      <!-- Претрага и легенда боја -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Претражи име, презиме или годину (нпр. СТУПАР, 1931, Славко)..."
+            class="w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            style="background-color: var(--bg-card); border-color: var(--border-subtle); color: var(--text-primary);"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-amber-500/20 text-xs font-semibold cursor-pointer"
+          >
+            Очисти
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-semibold" style="color: var(--text-secondary);">Боје грана:</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#991b1b]"></span> Стојак
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#1d4ed8]"></span> Јовина грана
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#047857]"></span> Николина грана
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#d97706]"></span> Гојкова грана
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#6d28d9]"></span> Војинова грана
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Индикатор напретка при извозу PNG плаката -->
+  <div
+    id="export-overlay"
+    class="no-print hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+  >
+    <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-amber-200 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-full border-4 border-amber-200 border-t-red-800 animate-spin"></div>
+      <h2 id="export-title" class="font-serif-title text-lg font-bold text-slate-900">
+        Припрема плаката високе резолуције...
+      </h2>
+      <p id="export-desc" class="text-sm text-slate-600 leading-relaxed">
+        Исцртавање свих грана у резолуцији 300 DPI за A1 формат. Сачекајте неколико секунди...
+      </p>
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="export-progress-bar" class="h-full bg-gradient-to-r from-red-800 via-amber-600 to-emerald-600 transition-all duration-300" style="width: 25%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Обавјештење без коришћења alert() -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-5 right-5 z-40 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 text-amber-50 border border-amber-500/30 text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl"
+  ></div>
+
+  <!-- Главна радна површина -->
+  <main id="viewport" aria-label="Живописни хоризонтални родослов породице МАКИВИЋ">
+    <div id="stage">
+      <svg id="connectors-svg" aria-hidden="true"></svg>
+      <div id="tree-container"></div>
+    </div>
+  </main>
+
+  <!-- Доња статусна трака -->
+  <footer
+    class="no-print border-t px-4 py-2 text-xs z-20 transition-colors"
+    style="background-color: var(--bg-header); border-color: var(--border-subtle); color: var(--text-secondary);"
+  >
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span id="lineage-status" class="font-semibold" style="color: var(--text-primary);">
+        Кликните на било коју особу за истицање њене директне линије поријекла
+      </span>
+      <span id="search-status"></span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * АРХИВСКИ ПОДАЦИ ПОРОДИЦЕ (ово слободно попуни када сабереш податке)
+     * =========================================================================
+     * Примјери:
+     *   krsnaSlava: "Свети Јован Крститељ"
+     *   postojbina: "Постојбина: ..."
+     */
+    const ARCHIVE_META = {
+      krsnaSlava: "Свети Архангел Михаил 21.11.(08.11.)",
+      postojbina: "",
+      autor: "Приредио и сабрао: Славко Макивић",
+      godinaIzrade: "2026–2027."
+    };
+
+    /**
+     * Палета боја по породичним гранама (без бројева или ознака генерација).
+     */
+    const branchThemes = {
+      root: {
+        color: "#991b1b",
+        accent: "#d97706",
+        border: "rgba(153, 27, 27, 0.52)",
+        tint: "rgba(153, 27, 27, 0.12)",
+        svgFillLight: "#fff8f6",
+        svgFillDark: "#2b1620",
+        svgBadgeLight: "#fee2e2",
+        svgBadgeDark: "#7f1d1d"
+      },
+      jovo: {
+        color: "#1d4ed8",
+        accent: "#3b82f6",
+        border: "rgba(29, 78, 216, 0.48)",
+        tint: "rgba(29, 78, 216, 0.10)",
+        svgFillLight: "#f4f8ff",
+        svgFillDark: "#162440",
+        svgBadgeLight: "#dbeafe",
+        svgBadgeDark: "#1e3a8a"
+      },
+      nikola: {
+        color: "#047857",
+        accent: "#10b981",
+        border: "rgba(4, 120, 87, 0.48)",
+        tint: "rgba(4, 120, 87, 0.10)",
+        svgFillLight: "#f1fbf7",
+        svgFillDark: "#122b26",
+        svgBadgeLight: "#d1fae5",
+        svgBadgeDark: "#065f46"
+      },
+      gojko: {
+        color: "#d97706",
+        accent: "#f59e0b",
+        border: "rgba(217, 119, 6, 0.50)",
+        tint: "rgba(217, 119, 6, 0.11)",
+        svgFillLight: "#fffaf0",
+        svgFillDark: "#2d2214",
+        svgBadgeLight: "#fef3c7",
+        svgBadgeDark: "#78350f"
+      },
+      vojin: {
+        color: "#6d28d9",
+        accent: "#8b5cf6",
+        border: "rgba(109, 40, 217, 0.48)",
+        tint: "rgba(109, 40, 217, 0.10)",
+        svgFillLight: "#f7f4ff",
+        svgFillDark: "#22193a",
+        svgBadgeLight: "#ede9fe",
+        svgBadgeDark: "#4c1d95"
+      }
+    };
+
+    /**
+     * Комплетан и тачан родослов породице МАКИВИЋ на српској ћирилици.
+     *
+     * УПУТСТВО ЗА УПИСИВАЊЕ ГОДИНА:
+     * Код сваке особе налази се поље:  godine: "",
+     * Између наводника упиши године рођења и упокојења, нпр.:
+     *   godine: "1892 – 1968",
+     *   godine: "* 1931  † 2014",
+     *   godine: "* 1985",
+     * Док је поље празно (""), неће се приказивати на картици нити на плакату.
+     */
+    const familyTreeData = {
+      id: "stojak",
+      name: "СТОЈАК",
+      surname: "МАКИВИЋ",
+      godine: "1822 - 24.07.1902.",
+      spouse: "",
+      marriedSurname: "",
+      note: "",
+      theme: "root",
+      children: [
+        {
+          id: "jovo-1",
+          name: "ЈОВАН",
+          surname: "МАКИВИЋ",
+          godine: "1861 - 1901",
+          spouse: "",
+          marriedSurname: "",
+          note: "",
+          theme: "jovo",
+          children: [
+            {
+              id: "miladin",
+              name: "МИЛАН",
+              surname: "МАКИВИЋ",
+              godine: "1886 - 1959",
+              spouse: "супруга: СТОЈА (1890 - 1960)",
+              marriedSurname: "",
+              note: "",
+              theme: "jovo",
+              children: [
+                {
+                  id: "dusan-miladinov",
+                  name: "ДУШАН",
+                  surname: "МАКИВИЋ",
+                  godine: "1929 - 1945",
+                  spouse: "",
+                  marriedSurname: "На споменику се спомиње ожалошћена ћерка, не зна се име",
+                  note: "Погинуо у Првом свјетском рату",
+                  theme: "jovo",
+                  children: []
+                },
+                {
+                  id: "mileva-miladinova",
+                  name: "МИЛЕВА",
+                  surname: "МАКИВИЋ",
+                  godine: "",
+                  spouse: "",
+                  marriedSurname: "удана у Зечеве и Чулиће",
+                  note: "",
+                  theme: "jovo",
+                  children: []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "nikola-1",
+          name: "НИКОЛА",
+          surname: "МАКИВИЋ",
+          godine: "1867 - 1926",
+          spouse: "ПЕТРА",
+          spouses: [
+            "ЈОКА (1867 - 1910) 1. супруга",
+            "ПЕТРА рођ. ДРЉАЧА 2. супруга"
+          ],
+          marriedSurname: "",
+          note: "",
+          theme: "nikola",
+          children: [
+            {
+              id: "ostoja",
+              name: "ОСТОЈА",
+              surname: "МАКИВИЋ",
+              godine: "",
+              spouse: "ЂУЈА",
+              marriedSurname: "",
+              note: "",
+              theme: "nikola",
+              children: []
+            },
+            {
+              id: "stojan-dobrinka",
+              name: "СТОЈАН",
+              surname: "МАКИВИЋ",
+              godine: "12.08.1892 - 22.03.1962",
+              spouse: "ДОБРИНКА рођ. АДАМОВИЋ",
+              marriedSurname: "",
+              note: "",
+              theme: "nikola",
+              children: [
+                {
+                  id: "nikola-2",
+                  name: "НИКОЛА",
+                  surname: "МАКИВИЋ",
+                  godine: "30.07.1931. - 18.11.1994.",
+                  spouse: "Ширли (Shirley) рођ. MATTINGLY",
+                  marriedSurname: "",
+                  note: "",
+                  theme: "nikola",
+                  children: []
+                },
+                {
+                  id: "milica-stojanova",
+                  name: "МИЛИЦА",
+                  surname: "МАКИВИЋ",
+                  godine: "14.2.1923 - мај 1923",
+                  spouse: "",
+                  marriedSurname: "",
+                  note: "Умрла као мало дијете",
+                  theme: "nikola",
+                  children: []
+                }
+              ]
+            },
+            {
+              id: "jovo-2",
+              name: "ЈОВО",
+              surname: "МАКИВИЋ",
+              godine: "25.10.1896. - 04.05.1984.",
+              spouse: "РОСА (Rose) рођ. СЛАМА, чешког поријекла",
+              marriedSurname: "",
+              note: "У Америци",
+              theme: "nikola",
+              children: [
+                {
+                  id: "djordjo-dzordz",
+                  name: "ЂОРЂО (Џорџ / George)",
+                  surname: "МАКИВИЋ",
+                  godine: "15.08.1923. - 24.10.2010.",
+                  spouse: "СОФИЈА рођ. Узелац",
+                  marriedSurname: "",
+                  note: "",
+                  theme: "nikola",
+                  children: [
+                    {
+                      id: "dzordzin",
+                      name: "ЏОРЏИН (Georgene)",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      marriedSurname: "удана Кониг (Koenig)",
+                      note: "",
+                      theme: "nikola",
+                      children: []
+                    },
+                    {
+                      id: "pem",
+                      name: "ПЕМ (Pam)",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      marriedSurname: "удана Брнс (Burns)",
+                      note: "",
+                      theme: "nikola",
+                      children: []
+                    }
+                  ]
+                },
+                {
+                  id: "ana-koches",
+                  name: "АНА (Ann)",
+                  surname: "МАКИВИЋ",
+                  godine: "29.06.1922. - 09.01.1984.",
+                  spouse: "",
+                  marriedSurname: "удана Кочес (Koches)",
+                  note: "",
+                  theme: "nikola",
+                  children: []
+                },
+                {
+                  id: "helena-zimmerman",
+                  name: "ХЕЛЕНА (Helen)",
+                  surname: "МАКИВИЋ",
+                  godine: "25.10.1926. - 21.12.2013.",
+                  spouse: "",
+                  marriedSurname: "удана Цимерман (Zimmerman)",
+                  note: "",
+                  theme: "nikola",
+                  children: []
+                }
+              ]
+            },
+            {
+              id: "gojko-dara",
+              name: "ГОЈКО",
+              surname: "МАКИВИЋ",
+              godine: "1922 - 1995",
+              spouse: "ДАРА рођ. ВУЈАТОВИЋ (1926 - 2013)",
+              marriedSurname: "",
+              note: "",
+              theme: "gojko",
+              children: [
+                {
+                  id: "milan-dragica",
+                  name: "МИЛАН",
+                  surname: "МАКИВИЋ",
+                  godine: "04.01.1950. - 13.09.2013.",
+                  spouse: "ДРАГИЦА рођ. МИЛЕШЕВИЋ",
+                  marriedSurname: "",
+                  note: "",
+                  theme: "gojko",
+                  children: [
+                    {
+                      id: "zeljko-milena",
+                      name: "ЖЕЉКО",
+                      surname: "МАКИВИЋ",
+                      godine: "17.09.1972. - ",
+                      spouse: "МИЛЕНА рођ. ВАСИЉЕВИЋ",
+                      marriedSurname: "",
+                      note: "",
+                      theme: "gojko",
+                      children: [
+                        {
+                          id: "slavko-brankica",
+                          name: "СЛАВКО",
+                          surname: "МАКИВИЋ",
+                          godine: "07.06.1994. - ",
+                          spouse: "БРАНКИЦА рођ. КОНДИЋ",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "gojko",
+                          children: [
+                            {
+                              id: "milan-sin",
+                              name: "МИЛАН",
+                              surname: "МАКИВИЋ",
+                              godine: "16.06.2016. - ",
+                              spouse: "",
+                              marriedSurname: "",
+                              note: "",
+                              theme: "gojko",
+                              children: []
+                            },
+                            {
+                              id: "anastasija",
+                              name: "АНАСТАСИЈА",
+                              surname: "МАКИВИЋ",
+                              godine: "22.12.2020. - ",
+                              spouse: "",
+                              marriedSurname: "",
+                              note: "",
+                              theme: "gojko",
+                              children: []
+                            },
+                            {
+                              id: "milos-sin",
+                              name: "МИЛОШ",
+                              surname: "МАКИВИЋ",
+                              godine: "04.11.2022. - ",
+                              spouse: "",
+                              marriedSurname: "",
+                              note: "",
+                              theme: "gojko",
+                              children: []
+                            }
+                          ]
+                        },
+                        {
+                          id: "milan-milanka",
+                          name: "МИЛАН",
+                          surname: "МАКИВИЋ",
+                          godine: "27.02.1998. - ",
+                          spouse: "МИЛАНКА рођ. ЕРЦЕГ",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "gojko",
+                          children: [
+                            {
+                              id: "ivana",
+                              name: "ИВАНА",
+                              surname: "МАКИВИЋ",
+                              godine: "",
+                              spouse: "",
+                              marriedSurname: "",
+                              note: "",
+                              theme: "gojko",
+                              children: []
+                            },
+                            {
+                              id: "andjela",
+                              name: "АНЂЕЛА",
+                              surname: "МАКИВИЋ",
+                              godine: "",
+                              spouse: "",
+                              marriedSurname: "",
+                              note: "",
+                              theme: "gojko",
+                              children: []
+                            }
+                          ]
+                        },
+                        {
+                          id: "zeljana-grubor",
+                          name: "ЖЕЉАНА",
+                          surname: "МАКИВИЋ",
+                          godine: "25.03.2002. - ",
+                          spouse: "",
+                          marriedSurname: "удана ГРУБОР",
+                          note: "",
+                          theme: "gojko",
+                          children: []
+                        }
+                      ]
+                    },
+                    {
+                      id: "mirjana-licina",
+                      name: "МИРЈАНА",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      marriedSurname: "удана ЛИЧИНА",
+                      note: "",
+                      theme: "gojko",
+                      children: []
+                    }
+                  ]
+                },
+                {
+                  id: "ranko-jagoda",
+                  name: "РАНКО",
+                  surname: "МАКИВИЋ",
+                  godine: "1947 - 2019",
+                  spouse: "ЈАГОДА рођ. КУКАВИЦА",
+                  marriedSurname: "",
+                  note: "",
+                  theme: "gojko",
+                  children: [
+                    {
+                      id: "goran",
+                      name: "ГОРАН",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "СЛАВИЦА рођ. ЈАЗИЋ",
+                      marriedSurname: "",
+                      note: "",
+                      theme: "gojko",
+                      children: [
+                        {
+                          id: "milos-goranov",
+                          name: "МИЛОШ",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "gojko",
+                          children: []
+                        },
+                        {
+                          id: "sanja-goranova",
+                          name: "САЊА",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "gojko",
+                          children: []
+                        }
+                      ]
+                    },
+                    {
+                      id: "gordana-stupar",
+                      name: "ГОРДАНА",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      marriedSurname: "удана СТУПАР",
+                      note: "",
+                      theme: "gojko",
+                      children: []
+                    }
+                  ]
+                },
+                {
+                  id: "rosa-damjanic",
+                  name: "РОСА",
+                  surname: "МАКИВИЋ",
+                  godine: "",
+                  spouse: "",
+                  marriedSurname: "удана ДАМЈАНИЋ",
+                  note: "",
+                  theme: "gojko",
+                  children: []
+                }
+              ]
+            },
+            {
+              id: "mara-saponja",
+              name: "МАРА",
+              surname: "МАКИВИЋ",
+              godine: "",
+              spouse: "",
+              marriedSurname: "удана ШАПОЊА",
+              note: "",
+              theme: "nikola",
+              children: []
+            },
+            {
+              id: "jelka-nikolina",
+              name: "ЈЕЛКА",
+              surname: "МАКИВИЋ",
+              godine: "",
+              spouse: "",
+              marriedSurname: "",
+              note: "",
+              theme: "nikola",
+              children: []
+            },
+            {
+              id: "vojin",
+              name: "ВОЈИН",
+              surname: "МАКИВИЋ",
+              godine: "1920 - 1942",
+              spouse: "МИКА (1918 - 1980)",
+              marriedSurname: "",
+              note: "на споменику се спомиње и сестра РАДОЈКА",
+              theme: "vojin",
+              children: [
+                {
+                  id: "drago",
+                  name: "ДРАГО",
+                  surname: "МАКИВИЋ",
+                  godine: "",
+                  spouse: "",
+                  marriedSurname: "",
+                  note: "",
+                  theme: "vojin",
+                  children: [
+                    {
+                      id: "zoran",
+                      name: "ЗОРАН",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      spouses: [
+                        "Биљана (1. супруга / прошла жена)",
+                        "Оља (садашња супруга)"
+                      ],
+                      marriedSurname: "",
+                      note: "У Америци",
+                      theme: "vojin",
+                      children: [
+                        {
+                          id: "zoran-cerka",
+                          name: "КАТАРИНА",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "Ћерка из 1. брака (са Биљаном); живи и ради у Америци, није удата",
+                          theme: "vojin",
+                          children: []
+                        },
+                        {
+                          id: "zoran-sin",
+                          name: "МАТЕЈ",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "Син из 2. брака (са Ољом)",
+                          theme: "vojin",
+                          children: []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  id: "mileva-bogdanovic",
+                  name: "МИЛЕВА",
+                  surname: "МАКИВИЋ",
+                  godine: "",
+                  spouse: "",
+                  marriedSurname: "удата БОГДАНОВИЋ",
+                  note: "",
+                  theme: "vojin",
+                  children: [
+                    {
+                      id: "slavko-makivic",
+                      name: "СЛАВКО",
+                      surname: "МАКИВИЋ",
+                      godine: "",
+                      spouse: "",
+                      marriedSurname: "наставио презиме МАКИВИЋ",
+                      note: "",
+                      theme: "vojin",
+                      children: [
+                        {
+                          id: "nikola-slavkov",
+                          name: "НИКОЛА",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "vojin",
+                          children: []
+                        },
+                        {
+                          id: "ana-slavkova",
+                          name: "АНА",
+                          surname: "МАКИВИЋ",
+                          godine: "",
+                          spouse: "",
+                          marriedSurname: "",
+                          note: "",
+                          theme: "vojin",
+                          children: []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // Стање апликације
+    const state = {
+      scale: 0.9,
+      translateX: 18,
+      translateY: 18,
+      collapsedIds: new Set(),
+      selectedId: null,
+      searchQuery: "",
+      darkMode: false
+    };
+
+    const nodeMap = new Map();
+    const parentMap = new Map();
+
+    function buildIndexes(node, parentId = null) {
+      nodeMap.set(node.id, node);
+      if (parentId) parentMap.set(node.id, parentId);
+      if (Array.isArray(node.children)) {
+        node.children.forEach((child) => buildIndexes(child, node.id));
+      }
+    }
+    buildIndexes(familyTreeData);
+
+    const viewport = document.getElementById("viewport");
+    const stage = document.getElementById("stage");
+    const svgLayer = document.getElementById("connectors-svg");
+    const treeContainer = document.getElementById("tree-container");
+    const zoomLabel = document.getElementById("zoom-label");
+    const searchInput = document.getElementById("search-input");
+    const btnClearSearch = document.getElementById("btn-clear-search");
+    const btnTheme = document.getElementById("btn-theme");
+    const lineageStatus = document.getElementById("lineage-status");
+    const searchStatus = document.getElementById("search-status");
+    const toastEl = document.getElementById("toast");
+    const exportOverlay = document.getElementById("export-overlay");
+    const exportTitle = document.getElementById("export-title");
+    const exportDesc = document.getElementById("export-desc");
+    const exportProgressBar = document.getElementById("export-progress-bar");
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("opacity-0", "translate-y-2");
+      toastEl.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("opacity-100", "translate-y-0");
+        toastEl.classList.add("opacity-0", "translate-y-2");
+      }, 2800);
+    }
+
+    function getSpouseLabels(node) {
+      if (Array.isArray(node.spouses) && node.spouses.length > 0) {
+        return node.spouses.map((s) => `♥ Супруга: ${s}`);
+      }
+      if (node.spouse) {
+        return [`♥ Супруга: ${node.spouse}`];
+      }
+      return [];
+    }
+
+    // Линија поријекла (сви преци до Стојака + сви потомци изабране особе)
+    function getDirectLineage(nodeId) {
+      if (!nodeId || !nodeMap.has(nodeId)) return null;
+      const set = new Set();
+
+      let cur = nodeId;
+      while (cur) {
+        set.add(cur);
+        cur = parentMap.get(cur) || null;
+      }
+
+      function addDescendants(n) {
+        set.add(n.id);
+        if (Array.isArray(n.children)) {
+          n.children.forEach(addDescendants);
+        }
+      }
+      const startNode = nodeMap.get(nodeId);
+      if (startNode) addDescendants(startNode);
+
+      return set;
+    }
+
+    // Рекурзивно исцртавање хоризонталне гране
+    function createBranchElement(node, isRoot = false) {
+      const theme = branchThemes[node.theme] || branchThemes.nikola;
+
+      const branchDiv = document.createElement("div");
+      branchDiv.className = "h-branch";
+      branchDiv.dataset.branchId = node.id;
+
+      const cardDiv = document.createElement("div");
+      cardDiv.className = "member-card" + (isRoot ? " root-card" : "");
+      cardDiv.dataset.nodeId = node.id;
+      cardDiv.style.setProperty("--branch-color", theme.color);
+      cardDiv.style.setProperty("--branch-border", theme.border);
+      cardDiv.style.setProperty("--branch-tint", theme.tint);
+
+      const headerRow = document.createElement("div");
+      headerRow.className = "flex items-center justify-between gap-3";
+
+      const nameSpan = document.createElement("div");
+      nameSpan.className = "font-bold text-sm sm:text-[15px] leading-snug";
+      nameSpan.textContent = node.name;
+      headerRow.appendChild(nameSpan);
+
+      const surnameSpan = document.createElement("span");
+      surnameSpan.className = "text-[10.5px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded-md shrink-0";
+      surnameSpan.style.color = theme.color;
+      surnameSpan.style.backgroundColor = theme.tint;
+      surnameSpan.textContent = node.surname;
+      headerRow.appendChild(surnameSpan);
+
+      cardDiv.appendChild(headerRow);
+
+      const yearsText = (node.godine || "").trim();
+      if (yearsText) {
+        const yearsDiv = document.createElement("div");
+        yearsDiv.className = "years-badge";
+        yearsDiv.textContent = yearsText;
+        cardDiv.appendChild(yearsDiv);
+      }
+
+      const spouseLabels = getSpouseLabels(node);
+      if (spouseLabels.length > 0) {
+        const spousesWrap = document.createElement("div");
+        spousesWrap.className = "flex flex-col items-start";
+        spouseLabels.forEach((label) => {
+          const spouseDiv = document.createElement("div");
+          spouseDiv.className = "spouse-pill";
+          spouseDiv.textContent = label;
+          spousesWrap.appendChild(spouseDiv);
+        });
+        cardDiv.appendChild(spousesWrap);
+      }
+
+      if (node.marriedSurname) {
+        const marriedDiv = document.createElement("div");
+        marriedDiv.className = "married-badge";
+        marriedDiv.textContent = node.marriedSurname;
+        cardDiv.appendChild(marriedDiv);
+      }
+
+      if (node.note) {
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "note-box";
+        noteDiv.textContent = node.note;
+        cardDiv.appendChild(noteDiv);
+      }
+
+      cardDiv.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.selectedId === node.id) {
+          state.selectedId = null;
+          showToast("Истицање линије поријекла је уклоњено");
+        } else {
+          state.selectedId = node.id;
+          showToast(`Линија поријекла: ${node.name}`);
+        }
+        updateVisualState();
+      });
+
+      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+      const isCollapsed = state.collapsedIds.has(node.id);
+
+      if (hasChildren) {
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "toggle-btn no-print";
+        toggleBtn.textContent = isCollapsed ? "+" : "−";
+        toggleBtn.title = isCollapsed ? "Рашири грану" : "Скупи грану";
+        toggleBtn.setAttribute("aria-label", isCollapsed ? "Рашири грану" : "Скупи грану");
+
+        toggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.collapsedIds.has(node.id)) {
+            state.collapsedIds.delete(node.id);
+          } else {
+            state.collapsedIds.add(node.id);
+          }
+          renderTree();
+        });
+
+        cardDiv.appendChild(toggleBtn);
+      }
+
+      branchDiv.appendChild(cardDiv);
+
+      if (hasChildren && !isCollapsed) {
+        const childrenCol = document.createElement("div");
+        childrenCol.className = "h-children";
+        node.children.forEach((child) => {
+          childrenCol.appendChild(createBranchElement(child, false));
+        });
+        branchDiv.appendChild(childrenCol);
+      }
+
+      return branchDiv;
+    }
+
+    // Исцртавање обојених кривих линија у интерактивном приказу
+    function drawConnectors() {
+      svgLayer.innerHTML = "";
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width === 0 || state.scale === 0) return;
+
+      const w = stage.scrollWidth;
+      const h = stage.scrollHeight;
+      svgLayer.setAttribute("width", w);
+      svgLayer.setAttribute("height", h);
+      svgLayer.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+      const lineageSet = getDirectLineage(state.selectedId);
+
+      function renderLinks(node) {
+        if (state.collapsedIds.has(node.id)) return;
+        if (!node.children || node.children.length === 0) return;
+
+        const parentCard = treeContainer.querySelector(`.member-card[data-node-id="${node.id}"]`);
+        if (!parentCard) return;
+
+        const pRect = parentCard.getBoundingClientRect();
+        const startX = (pRect.right - stageRect.left) / state.scale;
+        const startY = (pRect.top + pRect.height / 2 - stageRect.top) / state.scale;
+
+        node.children.forEach((child) => {
+          const childCard = treeContainer.querySelector(`.member-card[data-node-id="${child.id}"]`);
+          if (!childCard) return;
+
+          const cRect = childCard.getBoundingClientRect();
+          const endX = (cRect.left - stageRect.left) / state.scale;
+          const endY = (cRect.top + cRect.height / 2 - stageRect.top) / state.scale;
+
+          const midX = startX + (endX - startX) * 0.5;
+          const d = `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+
+          const childTheme = branchThemes[child.theme] || branchThemes.nikola;
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", d);
+          path.setAttribute("stroke", childTheme.color);
+
+          let cls = "connector-path";
+          if (lineageSet) {
+            if (lineageSet.has(node.id) && lineageSet.has(child.id)) {
+              cls += " active-lineage";
+            } else {
+              cls += " dimmed";
+            }
+          }
+          path.setAttribute("class", cls);
+          svgLayer.appendChild(path);
+
+          renderLinks(child);
+        });
+      }
+
+      renderLinks(familyTreeData);
+    }
+
+    function updateVisualState() {
+      const lineageSet = getDirectLineage(state.selectedId);
+      const query = state.searchQuery.trim().toLowerCase();
+      const cards = treeContainer.querySelectorAll(".member-card");
+
+      if (state.selectedId && nodeMap.has(state.selectedId)) {
+        const sel = nodeMap.get(state.selectedId);
+        const spousesText = Array.isArray(sel.spouses) && sel.spouses.length > 0
+          ? sel.spouses.join(" / ")
+          : sel.spouse;
+        lineageStatus.textContent = `Истакнута линија поријекла: ${sel.name}${spousesText ? " + " + spousesText : ""}`;
+      } else {
+        lineageStatus.textContent = "Кликните на било коју особу за истицање њене директне линије поријекла";
+      }
+
+      let matches = 0;
+
+      cards.forEach((card) => {
+        const id = card.dataset.nodeId;
+        const item = nodeMap.get(id);
+        if (!item) return;
+
+        const allSpousesStr = Array.isArray(item.spouses) ? item.spouses.join(" ") : (item.spouse || "");
+        const searchable = `${item.name} ${item.surname} ${item.godine || ""} ${allSpousesStr} ${item.marriedSurname} ${item.note}`.toLowerCase();
+
+        const isHit = query.length > 0 && searchable.includes(query);
+        if (isHit) matches += 1;
+
+        const inLineage = !lineageSet || lineageSet.has(id);
+
+        card.classList.toggle("active-lineage", Boolean(lineageSet && lineageSet.has(id)));
+        card.classList.toggle("selected-focus", state.selectedId === id);
+        card.classList.toggle("search-hit", isHit);
+
+        if (query.length > 0) {
+          card.classList.toggle("dimmed", !isHit && !inLineage);
+        } else if (lineageSet) {
+          card.classList.toggle("dimmed", !inLineage);
+        } else {
+          card.classList.remove("dimmed");
+        }
+      });
+
+      if (query.length > 0) {
+        searchStatus.textContent = matches > 0
+          ? `Пронађено подударања: ${matches}`
+          : "Нема резултата за унети појам";
+      } else {
+        searchStatus.textContent = "";
+      }
+
+      drawConnectors();
+    }
+
+    function renderTree() {
+      try {
+        treeContainer.innerHTML = "";
+        treeContainer.appendChild(createBranchElement(familyTreeData, true));
+        applyTransform();
+        requestAnimationFrame(() => {
+          updateVisualState();
+        });
+      } catch (err) {
+        treeContainer.innerHTML = `<div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">Грешка при приказу родослова: ${err.message}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // ГЕНЕРАТОР САМОСТАЛНОГ SVG И 300 DPI PNG ПЛАКАТА ЗА A0/A1 ШТАМПУ
+    // =========================================================================
+
+    function escapeXml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    const measureCanvas = document.createElement("canvas");
+    const measureCtx = measureCanvas.getContext("2d");
+
+    function measureTextPx(text, fontSpec) {
+      if (!text) return 0;
+      if (measureCtx) {
+        measureCtx.font = fontSpec;
+        return Math.ceil(measureCtx.measureText(text).width * 1.08);
+      }
+      return text.length * 10;
+    }
+
+    function computeDeterministicPosterLayout(rootNode) {
+      const horizontalGap = 84;
+      const verticalGap = 20;
+      const minCardWidth = 236;
+      const leftAccentPad = 20;
+      const rightPad = 18;
+      const surnameBadgeWidth = 78;
+      const surnameGap = 14;
+
+      const fontName = "700 15.5px 'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+      const fontYears = "600 11.5px 'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+      const fontSpouse = "600 12px 'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+      const fontBadge = "700 11.5px 'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+      const fontNote = "500 11.5px 'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+
+      const maxWidthByDepth = new Map();
+
+      function measureNode(node, depth) {
+        const nameW = measureTextPx(node.name, fontName);
+        const topRowNeededW = leftAccentPad + nameW + surnameGap + surnameBadgeWidth + rightPad;
+
+        const yearsText = (node.godine || "").trim();
+        const yearsPillW = yearsText ? measureTextPx(yearsText, fontYears) + 20 : 0;
+        const yearsNeededW = yearsPillW > 0 ? leftAccentPad + yearsPillW + rightPad : 0;
+
+        const spouseLabels = getSpouseLabels(node);
+        const spouseItems = spouseLabels.map((text) => ({
+          text,
+          pillW: measureTextPx(text, fontSpouse) + 24
+        }));
+        const maxSpousePillW = spouseItems.reduce((max, s) => Math.max(max, s.pillW), 0);
+        const spouseNeededW = maxSpousePillW > 0 ? leftAccentPad + maxSpousePillW + rightPad : 0;
+
+        const marriedText = node.marriedSurname || "";
+        const marriedBadgeW = marriedText ? measureTextPx(marriedText, fontBadge) + 22 : 0;
+        const marriedNeededW = marriedBadgeW > 0 ? leftAccentPad + marriedBadgeW + rightPad : 0;
+
+        const noteText = node.note || "";
+        const noteBoxW = noteText ? measureTextPx(noteText, fontNote) + 22 : 0;
+        const noteNeededW = noteBoxW > 0 ? leftAccentPad + noteBoxW + rightPad : 0;
+
+        const requiredCardW = Math.max(
+          minCardWidth,
+          topRowNeededW,
+          yearsNeededW,
+          spouseNeededW,
+          marriedNeededW,
+          noteNeededW
+        );
+
+        const prevDepthMax = maxWidthByDepth.get(depth) || 0;
+        if (requiredCardW > prevDepthMax) {
+          maxWidthByDepth.set(depth, requiredCardW);
+        }
+
+        let cardH = 44;
+        if (yearsText) cardH += 26;
+        if (spouseItems.length > 0) cardH += spouseItems.length * 29;
+        if (marriedText) cardH += 28;
+        if (noteText) cardH += 28;
+        cardH = Math.max(54, cardH + 6);
+
+        const childLayouts = (node.children || []).map((child) => measureNode(child, depth + 1));
+
+        let subtreeHeight = cardH;
+        if (childLayouts.length > 0) {
+          const childrenTotalH =
+            childLayouts.reduce((sum, c) => sum + c.subtreeHeight, 0) +
+            verticalGap * (childLayouts.length - 1);
+          subtreeHeight = Math.max(cardH, childrenTotalH);
+        }
+
+        return {
+          node,
+          depth,
+          ownMinWidth: requiredCardW,
+          width: requiredCardW,
+          height: cardH,
+          yearsText,
+          yearsPillW,
+          spouseItems,
+          marriedText,
+          marriedBadgeW,
+          noteText,
+          noteBoxW,
+          subtreeHeight,
+          children: childLayouts,
+          x: 0,
+          y: 0
+        };
+      }
+
+      const rootLayout = measureNode(rootNode, 0);
+
+      const depthStartX = new Map();
+      let runningX = 0;
+      const maxDepth = Math.max(...Array.from(maxWidthByDepth.keys()));
+      for (let d = 0; d <= maxDepth; d++) {
+        depthStartX.set(d, runningX);
+        runningX += (maxWidthByDepth.get(d) || minCardWidth) + horizontalGap;
+      }
+
+      let maxRight = 0;
+
+      function assignCoordinates(item, topY) {
+        const colWidth = maxWidthByDepth.get(item.depth) || item.ownMinWidth;
+        item.width = colWidth;
+        item.x = depthStartX.get(item.depth) || 0;
+        item.y = topY + (item.subtreeHeight - item.height) / 2;
+
+        maxRight = Math.max(maxRight, item.x + item.width);
+
+        if (item.children.length > 0) {
+          const childrenTotalH =
+            item.children.reduce((sum, c) => sum + c.subtreeHeight, 0) +
+            verticalGap * (item.children.length - 1);
+          let cursorY = topY + (item.subtreeHeight - childrenTotalH) / 2;
+          item.children.forEach((c) => {
+            assignCoordinates(c, cursorY);
+            cursorY += c.subtreeHeight + verticalGap;
+          });
+        }
+      }
+
+      assignCoordinates(rootLayout, 0);
+
+      return {
+        rootLayout,
+        treeWidth: maxRight,
+        treeHeight: rootLayout.subtreeHeight
+      };
+    }
+
+    function buildExportSVG(isDark) {
+      const { rootLayout, treeWidth, treeHeight } = computeDeterministicPosterLayout(familyTreeData);
+
+      const metaParts = [];
+      if (ARCHIVE_META.krsnaSlava && ARCHIVE_META.krsnaSlava.trim()) {
+        metaParts.push(`Крсна слава: ${ARCHIVE_META.krsnaSlava.trim()}`);
+      }
+      if (ARCHIVE_META.postojbina && ARCHIVE_META.postojbina.trim()) {
+        metaParts.push(ARCHIVE_META.postojbina.trim());
+      }
+      const archiveSubline = metaParts.join("   •   ");
+
+      const outerMargin = 160;
+      const innerPaddingX = 90;
+      const headerBlockHeight = archiveSubline ? 226 : 190;
+      const footerBlockHeight = 132;
+
+      const contentSpanWidth = Math.max(2100, treeWidth + innerPaddingX * 2);
+      const totalWidth = Math.ceil(contentSpanWidth + outerMargin * 2);
+      const totalHeight = Math.ceil(headerBlockHeight + treeHeight + footerBlockHeight + outerMargin * 2);
+
+      const bgOuter = isDark ? "#0f172a" : "#f8f3e8";
+      const bgPoster = isDark ? "#131c31" : "#fffdf9";
+      const borderPrimary = isDark ? "#d97706" : "#991b1b";
+      const borderGold = isDark ? "#fbbf24" : "#b45309";
+      const titleFill = isDark ? "#fef3c7" : "#2b1912";
+      const subtitleFill = isDark ? "#fcd34d" : "#8c5a2b";
+      const nameFill = isDark ? "#f8fafc" : "#1e293b";
+      const noteFillBg = isDark ? "#0f172a" : "#f6f1e7";
+      const noteFillText = isDark ? "#cbd5e1" : "#57534e";
+
+      const treeOriginX = (totalWidth - treeWidth) / 2;
+      const treeOriginY = outerMargin + headerBlockHeight;
+
+      const clipDefs = [];
+      const linksSvg = [];
+      const nodesSvg = [];
+      let clipCounter = 0;
+
+      function renderSubtree(item, isRoot = false) {
+        const theme = branchThemes[item.node.theme] || branchThemes.nikola;
+        const x = treeOriginX + item.x;
+        const y = treeOriginY + item.y;
+        const w = item.width;
+        const h = item.height;
+
+        const startX = x + w;
+        const startY = y + h / 2;
+
+        item.children.forEach((child) => {
+          const cx = treeOriginX + child.x;
+          const cy = treeOriginY + child.y + child.height / 2;
+          const midX = startX + (cx - startX) * 0.5;
+          const childTheme = branchThemes[child.node.theme] || branchThemes.nikola;
+
+          linksSvg.push(
+            `<path d="M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${midX.toFixed(1)} ${startY.toFixed(1)}, ${midX.toFixed(1)} ${cy.toFixed(1)}, ${cx.toFixed(1)} ${cy.toFixed(1)}" fill="none" stroke="${childTheme.color}" stroke-width="2.8" stroke-linecap="round" opacity="0.9" />`
+          );
+
+          renderSubtree(child, false);
+        });
+
+        clipCounter += 1;
+        const clipId = `card-clip-${clipCounter}`;
+        clipDefs.push(
+          `<clipPath id="${clipId}"><rect x="0" y="0" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="14" ry="14" /></clipPath>`
+        );
+
+        const fillCol = isDark ? theme.svgFillDark : theme.svgFillLight;
+        const badgeBg = isDark ? theme.svgBadgeDark : theme.svgBadgeLight;
+        const strokeCol = isRoot ? borderPrimary : theme.color;
+
+        let g = `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})">`;
+
+        g += `<g clip-path="url(#${clipId})">`;
+        g += `<rect x="0" y="0" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${fillCol}" />`;
+        g += `<rect x="0" y="0" width="7" height="${h.toFixed(1)}" fill="${theme.color}" />`;
+        g += `</g>`;
+
+        g += `<rect x="0" y="0" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="14" ry="14" fill="none" stroke="${strokeCol}" stroke-width="${isRoot ? "2.4" : "1.6"}" />`;
+
+        const sBadgeW = 78;
+        const sBadgeH = 21;
+        const sBadgeX = w - sBadgeW - 14;
+        g += `<rect x="${sBadgeX.toFixed(1)}" y="11" width="${sBadgeW}" height="${sBadgeH}" rx="6" fill="${badgeBg}" />`;
+        g += `<text x="${(sBadgeX + sBadgeW / 2).toFixed(1)}" y="25" text-anchor="middle" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="${isDark ? "#f8fafc" : theme.color}">${escapeXml(item.node.surname)}</text>`;
+
+        g += `<text x="19" y="27" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="15.5" font-weight="700" fill="${nameFill}">${escapeXml(item.node.name)}</text>`;
+
+        let cursorY = 42;
+
+        if (item.yearsText) {
+          const yW = Math.min(w - 32, item.yearsPillW);
+          g += `<rect x="19" y="${cursorY}" width="${yW.toFixed(1)}" height="20" rx="6" fill="${noteFillBg}" stroke="${isDark ? "#475569" : "#dfd3be"}" stroke-width="1" />`;
+          g += `<text x="27" y="${cursorY + 14}" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="${noteFillText}">${escapeXml(item.yearsText)}</text>`;
+          cursorY += 26;
+        }
+
+        if (item.spouseItems && item.spouseItems.length > 0) {
+          item.spouseItems.forEach((sp) => {
+            const pillW = Math.min(w - 32, sp.pillW);
+            g += `<rect x="19" y="${cursorY}" width="${pillW.toFixed(1)}" height="22" rx="11" fill="${isDark ? "#4c1d2b" : "#ffe4e6"}" stroke="${isDark ? "#fb7185" : "#fecdd3"}" stroke-width="1.1" />`;
+            g += `<text x="29" y="${cursorY + 15}" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="12" font-weight="600" fill="${isDark ? "#fda4af" : "#9f1239"}">${escapeXml(sp.text)}</text>`;
+            cursorY += 29;
+          });
+        }
+
+        if (item.marriedText) {
+          const mW = Math.min(w - 32, item.marriedBadgeW);
+          g += `<rect x="19" y="${cursorY}" width="${mW.toFixed(1)}" height="21" rx="7" fill="${isDark ? "#451a03" : "#fef3c7"}" stroke="${isDark ? "#f59e0b" : "#fde68a"}" stroke-width="1.1" />`;
+          g += `<text x="28" y="${cursorY + 14.5}" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="11.5" font-weight="700" fill="${isDark ? "#fcd34d" : "#92400e"}">${escapeXml(item.marriedText)}</text>`;
+          cursorY += 28;
+        }
+
+        if (item.noteText) {
+          const nW = Math.min(w - 32, item.noteBoxW);
+          g += `<rect x="19" y="${cursorY}" width="${nW.toFixed(1)}" height="21" rx="7" fill="${noteFillBg}" stroke="${isDark ? "#334155" : "#e5dccb"}" stroke-width="1" />`;
+          g += `<text x="28" y="${cursorY + 14.5}" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="11.5" font-weight="500" fill="${noteFillText}">${escapeXml(item.noteText)}</text>`;
+        }
+
+        g += `</g>`;
+        nodesSvg.push(g);
+      }
+
+      renderSubtree(rootLayout, true);
+
+      const legendItems = [
+        { label: "Стојак", color: branchThemes.root.color },
+        { label: "Јовина грана", color: branchThemes.jovo.color },
+        { label: "Николина грана", color: branchThemes.nikola.color },
+        { label: "Гојкова грана", color: branchThemes.gojko.color },
+        { label: "Војинова грана", color: branchThemes.vojin.color }
+      ];
+
+      const legendSpacing = 215;
+      const legendTotalW = (legendItems.length - 1) * legendSpacing + 170;
+      const legendStartX = (totalWidth - legendTotalW) / 2;
+      const legendY = totalHeight - outerMargin - 72;
+
+      let legendSvg = `<g transform="translate(${legendStartX.toFixed(1)}, ${legendY.toFixed(1)})">`;
+      legendItems.forEach((item, i) => {
+        const lx = i * legendSpacing;
+        legendSvg += `<circle cx="${lx}" cy="0" r="6.5" fill="${item.color}" />`;
+        legendSvg += `<text x="${lx + 14}" y="4.5" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="${subtitleFill}">${escapeXml(item.label)}</text>`;
+      });
+      legendSvg += `</g>`;
+
+      const archiveCreditParts = [];
+      if (ARCHIVE_META.autor && ARCHIVE_META.autor.trim()) {
+        archiveCreditParts.push(ARCHIVE_META.autor.trim());
+      }
+      if (ARCHIVE_META.godinaIzrade && ARCHIVE_META.godinaIzrade.trim()) {
+        archiveCreditParts.push(ARCHIVE_META.godinaIzrade.trim());
+      }
+      const archiveCreditStr = archiveCreditParts.join(" • ");
+      const symbolLegendStr = "* рођен/а   † упокојен/а   ♥ супружник";
+      const footerNoteText = archiveCreditStr
+        ? `${symbolLegendStr}      |      ${archiveCreditStr}`
+        : symbolLegendStr;
+
+      const f1 = outerMargin - 44;
+      const f2 = outerMargin - 30;
+      const fw1 = totalWidth - f1 * 2;
+      const fh1 = totalHeight - f1 * 2;
+      const fw2 = totalWidth - f2 * 2;
+      const fh2 = totalHeight - f2 * 2;
+
+      const footerNoteY = totalHeight - outerMargin - 30;
+      const archiveHeaderSvg = archiveSubline
+        ? `<text x="${totalWidth / 2}" y="${f1 + 118}" text-anchor="middle" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="1" fill="${subtitleFill}">${escapeXml(archiveSubline)}</text>
+  <rect x="${totalWidth / 2 - 440}" y="${f1 + 140}" width="880" height="3.5" rx="1.75" fill="url(#titleDividerGrad)" />`
+        : `<rect x="${totalWidth / 2 - 440}" y="${f1 + 108}" width="880" height="3.5" rx="1.75" fill="url(#titleDividerGrad)" />`;
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}">
+  <defs>
+    <linearGradient id="titleDividerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="transparent" />
+      <stop offset="22%" stop-color="${borderGold}" />
+      <stop offset="50%" stop-color="${borderPrimary}" />
+      <stop offset="78%" stop-color="${borderGold}" />
+      <stop offset="100%" stop-color="transparent" />
+    </linearGradient>
+    ${clipDefs.join("\n    ")}
+  </defs>
+
+  <rect x="0" y="0" width="${totalWidth}" height="${totalHeight}" fill="${bgOuter}" />
+  <rect x="${f1}" y="${f1}" width="${fw1}" height="${fh1}" rx="24" fill="${bgPoster}" stroke="${borderPrimary}" stroke-width="4.5" />
+  <rect x="${f2}" y="${f2}" width="${fw2}" height="${fh2}" rx="18" fill="none" stroke="${borderGold}" stroke-width="1.6" stroke-dasharray="12 5" />
+
+  <text x="${totalWidth / 2}" y="${f1 + 82}" text-anchor="middle" font-family="'Georgia', 'DejaVu Serif', serif" font-size="46" font-weight="700" letter-spacing="3" fill="${titleFill}">
+    РОДОСЛОВ ПОРОДИЦЕ МАКИВИЋ
+  </text>
+  ${archiveHeaderSvg}
+
+  <g id="poster-connectors">
+    ${linksSvg.join("\n    ")}
+  </g>
+
+  <g id="poster-members">
+    ${nodesSvg.join("\n    ")}
+  </g>
+
+  ${legendSvg}
+
+  <text x="${totalWidth / 2}" y="${footerNoteY}" text-anchor="middle" font-family="'Segoe UI', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="${noteFillText}">
+    ${escapeXml(footerNoteText)}
+  </text>
+</svg>`;
+    }
+
+    function exportSVGPoster() {
+      try {
+        const svgContent = buildExportSVG(state.darkMode);
+        const blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "rodoslov-makivic-A0-vektor.svg";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+
+        showToast("Преузет векторски фајл: rodoslov-makivic-A0-vektor.svg");
+      } catch (err) {
+        showToast(`Грешка при генерисању SVG плаката: ${err.message || err}`);
+      }
+    }
+
+    async function exportA1PNGPoster() {
+      exportTitle.textContent = "Генерисање PNG слике (A1 — 300 DPI)...";
+      exportDesc.textContent =
+        "Припрема се слика високе резолуције спремна за професионалну штампу. Сачекајте неколико секунди...";
+      exportProgressBar.style.width = "25%";
+      exportOverlay.classList.remove("hidden");
+
+      await new Promise((resolve) => setTimeout(resolve, 60));
+
+      let svgUrl = null;
+      try {
+        const svgString = buildExportSVG(state.darkMode);
+        const parser = new DOMParser();
+        const svgDoc = parser.parseFromString(svgString, "image/svg+xml");
+        const parserError = svgDoc.querySelector("parsererror");
+        if (parserError) {
+          throw new Error("Неисправан XML формат SVG плаката.");
+        }
+
+        const svgEl = svgDoc.documentElement;
+        const srcWidth = parseFloat(svgEl.getAttribute("width")) || 2600;
+        const srcHeight = parseFloat(svgEl.getAttribute("height")) || 1850;
+        const aspectRatio = srcHeight / srcWidth;
+
+        exportProgressBar.style.width = "50%";
+
+        const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+        svgUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        await new Promise((res, rej) => {
+          img.onload = res;
+          img.onerror = () => rej(new Error("Прегледач није успио да учита SVG у слику."));
+          img.src = svgUrl;
+        });
+
+        exportProgressBar.style.width = "75%";
+
+        const resolutionSteps = [
+          { width: 9933, label: "300 DPI" },
+          { width: 6622, label: "200 DPI" },
+          { width: 4967, label: "150 DPI" }
+        ];
+        let renderedBlob = null;
+        let usedStep = resolutionSteps[0];
+
+        for (const step of resolutionSteps) {
+          const targetW = step.width;
+          const targetH = Math.round(targetW * aspectRatio);
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+
+            const ctx = canvas.getContext("2d");
+            if (!ctx) continue;
+
+            ctx.fillStyle = state.darkMode ? "#0f172a" : "#f8f3e8";
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1.0));
+            canvas.width = 0;
+            canvas.height = 0;
+
+            if (blob && blob.size > 0) {
+              renderedBlob = blob;
+              usedStep = step;
+              break;
+            }
+          } catch (canvasErr) {
+            // Ако графичка меморија одбије ову величину, прелазимо на сљедећу резолуцију
+          }
+        }
+
+        if (svgUrl) {
+          URL.revokeObjectURL(svgUrl);
+          svgUrl = null;
+        }
+
+        exportProgressBar.style.width = "95%";
+
+        if (!renderedBlob) {
+          exportOverlay.classList.add("hidden");
+          showToast("Прегледач нема довољно меморије за PNG. Користите дугме 'Преузми SVG (A0/A1 вектор)'.");
+          return;
+        }
+
+        const pngUrl = URL.createObjectURL(renderedBlob);
+        const a = document.createElement("a");
+        a.href = pngUrl;
+        a.download = "rodoslov-makivic-A1-300dpi.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 2500);
+
+        exportOverlay.classList.add("hidden");
+        const usedHeight = Math.round(usedStep.width * aspectRatio);
+        showToast(`Преузета PNG слика (${usedStep.width} × ${usedHeight} px, ${usedStep.label}): rodoslov-makivic-A1-300dpi.png`);
+      } catch (err) {
+        if (svgUrl) URL.revokeObjectURL(svgUrl);
+        exportOverlay.classList.add("hidden");
+        showToast(`Грешка при генерисању PNG слике: ${err.message || "покушајте SVG извоз"}`);
+      }
+    }
+
+    async function exportA1PNGPoster() {
+      exportTitle.textContent = "Генерисање PNG слике (A1 — 300 DPI)...";
+      exportDesc.textContent =
+        "Припрема се слика високе резолуције спремна за професионалну штампу. Сачекајте неколико секунди...";
+      exportProgressBar.style.width = "25%";
+      exportOverlay.classList.remove("hidden");
+
+      await new Promise((resolve) => setTimeout(resolve, 60));
+
+      let svgUrl = null;
+      try {
+        const svgString = buildExportSVG(state.darkMode);
+        const parser = new DOMParser();
+        const svgDoc = parser.parseFromString(svgString, "image/svg+xml");
+        const svgEl = svgDoc.documentElement;
+        const srcWidth = parseFloat(svgEl.getAttribute("width")) || 2600;
+        const srcHeight = parseFloat(svgEl.getAttribute("height")) || 1850;
+        const aspectRatio = srcHeight / srcWidth;
+
+        exportProgressBar.style.width = "50%";
+
+        const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+        svgUrl = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.src = svgUrl;
+        if (typeof img.decode === "function") {
+          await img.decode();
+        } else {
+          await new Promise((res, rej) => {
+            img.onload = res;
+            img.onerror = rej;
+          });
+        }
+
+        exportProgressBar.style.width = "75%";
+
+        const candidateWidths = [9933, 7016, 4967];
+        let renderedBlob = null;
+        let usedWidth = 9933;
+
+        for (const targetW of candidateWidths) {
+          const targetH = Math.round(targetW * aspectRatio);
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          const ctx = canvas.getContext("2d");
+          if (!ctx) continue;
+
+          ctx.fillStyle = state.darkMode ? "#0f172a" : "#f8f3e8";
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png", 1.0));
+          if (blob && blob.size > 0) {
+            renderedBlob = blob;
+            usedWidth = targetW;
+            break;
+          }
+        }
+
+        if (svgUrl) {
+          URL.revokeObjectURL(svgUrl);
+          svgUrl = null;
+        }
+
+        exportProgressBar.style.width = "95%";
+
+        if (!renderedBlob) {
+          exportOverlay.classList.add("hidden");
+          showToast("Прегледач нема довољно меморије за PNG. Користите дугме 'Преузми SVG (A0/A1 вектор)'.");
+          return;
+        }
+
+        const pngUrl = URL.createObjectURL(renderedBlob);
+        const a = document.createElement("a");
+        a.href = pngUrl;
+        a.download = "rodoslov-makivic-A1-300dpi.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 2500);
+
+        exportOverlay.classList.add("hidden");
+        const usedHeight = Math.round(usedWidth * aspectRatio);
+        showToast(`Преузета PNG слика (${usedWidth} × ${usedHeight} px): rodoslov-makivic-A1-300dpi.png`);
+      } catch (err) {
+        if (svgUrl) URL.revokeObjectURL(svgUrl);
+        exportOverlay.classList.add("hidden");
+        showToast("Грешка при генерисању PNG слике. Покушајте векторски SVG извоз.");
+      }
+    }
+
+    // =========================================================================
+    // ЗУМИРАЊЕ, ПОМЈЕРАЊЕ И КОНТРОЛЕ
+    // =========================================================================
+
+    function applyTransform() {
+      stage.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      zoomLabel.textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    function setZoom(nextScale, pivotX = null, pivotY = null) {
+      const clamped = Math.min(2.0, Math.max(0.32, Number(nextScale.toFixed(2))));
+      const vpRect = viewport.getBoundingClientRect();
+      const px = pivotX !== null ? pivotX : vpRect.width / 2;
+      const py = pivotY !== null ? pivotY : vpRect.height / 2;
+
+      const ratio = clamped / state.scale;
+      state.translateX = px - (px - state.translateX) * ratio;
+      state.translateY = py - (py - state.translateY) * ratio;
+      state.scale = clamped;
+
+      applyTransform();
+      drawConnectors();
+    }
+
+    function fitToScreen() {
+      const vpRect = viewport.getBoundingClientRect();
+      const contentWidth = stage.scrollWidth;
+      const contentHeight = stage.scrollHeight;
+      if (contentWidth === 0 || contentHeight === 0) return;
+
+      const scaleX = (vpRect.width - 32) / contentWidth;
+      const scaleY = (vpRect.height - 32) / contentHeight;
+      const optimalScale = Math.min(1.05, Math.max(0.34, Math.min(scaleX, scaleY)));
+
+      state.scale = Number(optimalScale.toFixed(2));
+      state.translateX = Math.max(12, (vpRect.width - contentWidth * state.scale) / 2);
+      state.translateY = Math.max(12, (vpRect.height - contentHeight * state.scale) / 2);
+
+      applyTransform();
+      drawConnectors();
+      showToast("Приказ је прилагођен величини екрана");
+    }
+
+    function focusNode(nodeId) {
+      let parentId = parentMap.get(nodeId);
+      let reopened = false;
+      while (parentId) {
+        if (state.collapsedIds.has(parentId)) {
+          state.collapsedIds.delete(parentId);
+          reopened = true;
+        }
+        parentId = parentMap.get(parentId);
+      }
+      if (reopened) {
+        renderTree();
+      }
+
+      requestAnimationFrame(() => {
+        const card = treeContainer.querySelector(`.member-card[data-node-id="${nodeId}"]`);
+        if (!card) return;
+
+        const vpRect = viewport.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+
+        const targetX = vpRect.left + vpRect.width * 0.48;
+        const targetY = vpRect.top + vpRect.height * 0.5;
+
+        const currentX = cardRect.left + cardRect.width / 2;
+        const currentY = cardRect.top + cardRect.height / 2;
+
+        state.translateX += targetX - currentX;
+        state.translateY += targetY - currentY;
+
+        applyTransform();
+        drawConnectors();
+      });
+    }
+
+    let dragging = false;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      startPanX = e.clientX - state.translateX;
+      startPanY = e.clientY - state.translateY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      state.translateX = e.clientX - startPanX;
+      state.translateY = e.clientY - startPanY;
+      applyTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragging = false;
+    });
+
+    let touchAction = null;
+    let touchX = 0;
+    let touchY = 0;
+    let pinchDist = 0;
+    let pinchScale = 1;
+
+    function getTouchDist(touches) {
+      return Math.hypot(
+        touches[0].clientX - touches[1].clientX,
+        touches[0].clientY - touches[1].clientY
+      );
+    }
+
+    viewport.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchAction = "pan";
+        touchX = e.touches[0].clientX - state.translateX;
+        touchY = e.touches[0].clientY - state.translateY;
+      } else if (e.touches.length === 2) {
+        touchAction = "pinch";
+        pinchDist = getTouchDist(e.touches);
+        pinchScale = state.scale;
+      }
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (e) => {
+      if (touchAction === "pan" && e.touches.length === 1) {
+        state.translateX = e.touches[0].clientX - touchX;
+        state.translateY = e.touches[0].clientY - touchY;
+        applyTransform();
+      } else if (touchAction === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches);
+        if (pinchDist > 0) {
+          const vpRect = viewport.getBoundingClientRect();
+          const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - vpRect.left;
+          const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - vpRect.top;
+          setZoom(pinchScale * (dist / pinchDist), mx, my);
+        }
+      }
+    }, { passive: false });
+
+    viewport.addEventListener("touchend", () => {
+      touchAction = null;
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const vpRect = viewport.getBoundingClientRect();
+      const px = e.clientX - vpRect.left;
+      const py = e.clientY - vpRect.top;
+      setZoom(state.scale + (e.deltaY < 0 ? 0.1 : -0.1), px, py);
+    }, { passive: false });
+
+    viewport.addEventListener("click", () => {
+      if (state.selectedId) {
+        state.selectedId = null;
+        updateVisualState();
+      }
+    });
+
+    btnTheme.addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle("theme-dark", state.darkMode);
+      btnTheme.textContent = state.darkMode ? "Топла живописна тема" : "Тамна ноћно-златна тема";
+      showToast(state.darkMode ? "Укључена тамна ноћно-златна тема" : "Укључена топла живописна тема");
+    });
+
+    document.getElementById("btn-export-svg").addEventListener("click", exportSVGPoster);
+    document.getElementById("btn-export-png").addEventListener("click", exportA1PNGPoster);
+
+    document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(state.scale + 0.15));
+    document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(state.scale - 0.15));
+    document.getElementById("btn-fit").addEventListener("click", fitToScreen);
+
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      state.collapsedIds.clear();
+      renderTree();
+      showToast("Све породичне гране су раширене");
+    });
+
+    document.getElementById("btn-collapse-main").addEventListener("click", () => {
+      nodeMap.forEach((node) => {
+        if (node.id !== "stojak" && node.id !== "nikola-1" && node.children && node.children.length > 0) {
+          state.collapsedIds.add(node.id);
+        }
+      });
+      renderTree();
+      showToast("Приказане су главне породичне гране");
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      btnClearSearch.classList.toggle("hidden", state.searchQuery.length === 0);
+
+      const q = state.searchQuery.trim().toLowerCase();
+      if (q.length >= 2) {
+        for (const [id, item] of nodeMap.entries()) {
+          const allSpousesStr = Array.isArray(item.spouses) ? item.spouses.join(" ") : (item.spouse || "");
+          const text = `${item.name} ${item.surname} ${item.godine || ""} ${allSpousesStr} ${item.marriedSurname} ${item.note}`.toLowerCase();
+          if (text.includes(q)) {
+            focusNode(id);
+            break;
+          }
+        }
+      }
+      updateVisualState();
+    });
+
+    btnClearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      btnClearSearch.classList.add("hidden");
+      updateVisualState();
+    });
+
+    window.addEventListener("resize", () => {
+      drawConnectors();
+    });
+
+    function applyArchiveHeaderMeta() {
+      const headerSubEl = document.getElementById("header-subtitle");
+      if (!headerSubEl) return;
+      const parts = ["Потомци Стојака"];
+      if (ARCHIVE_META.krsnaSlava && ARCHIVE_META.krsnaSlava.trim()) {
+        parts.push(`Крсна слава: ${ARCHIVE_META.krsnaSlava.trim()}`);
+      }
+      if (ARCHIVE_META.postojbina && ARCHIVE_META.postojbina.trim()) {
+        parts.push(ARCHIVE_META.postojbina.trim());
+      }
+      headerSubEl.textContent = parts.join(" • ");
+    }
+
+    // Покретање приказа чим се DOM учита
+    window.addEventListener("DOMContentLoaded", () => {
+      applyArchiveHeaderMeta();
+      renderTree();
+    });
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      applyArchiveHeaderMeta();
+      renderTree();
+    }
+  </script>
+</body>
+</html>
