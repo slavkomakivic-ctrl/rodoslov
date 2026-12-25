@@ -151,7 +151,6 @@
       padding: 11px 16px;
       min-width: 224px;
       width: max-content;
-      max-width: 360px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
       background-image: linear-gradient(135deg, var(--branch-tint, transparent) 0%, transparent 65%);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
@@ -332,7 +331,7 @@
               РОДОСЛОВ ПОРОДИЦЕ МАКИВИЋ
             </h1>
             <p id="header-subtitle" class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
-              Потомци Стојака • Хоризонтални приказ и извоз за A0 / A1 штампу
+              Потомци ЛАЗАРА И МИЛИЦЕ • Хоризонтални приказ и извоз за A0 / A1 штампу
             </p>
           </div>
         </div>
@@ -592,527 +591,551 @@
      * Док је поље празно (""), неће се приказивати на картици нити на плакату.
      */
     const familyTreeData = {
-      id: "stojak",
-      name: "СТОЈАК",
+    id: "lazo",
+      name: "ЛАЗО",
       surname: "МАКИВИЋ",
-      godine: "1822 - 24.07.1902.",
-      spouse: "",
+      godine: "",
+      spouse: "МИЛИЦА",
       marriedSurname: "",
-      note: "",
+      note: "пронађен податак о родитељима СТОЈАКА у књизи умрлих",
       theme: "root",
       children: [
-        {
-          id: "jovo-1",
-          name: "ЈОВАН",
-          surname: "МАКИВИЋ",
-          godine: "1861 - 1901",
-          spouse: "",
-          marriedSurname: "",
-          note: "",
-          theme: "jovo",
-          children: [
-            {
-              id: "miladin",
-              name: "МИЛАН",
-              surname: "МАКИВИЋ",
-              godine: "1886 - 1959",
-              spouse: "супруга: СТОЈА (1890 - 1960)",
-              marriedSurname: "",
-              note: "",
-              theme: "jovo",
-              children: [
-                {
-                  id: "dusan-miladinov",
-                  name: "ДУШАН",
-                  surname: "МАКИВИЋ",
-                  godine: "1929 - 1945",
-                  spouse: "",
-                  marriedSurname: "На споменику се спомиње ожалошћена ћерка, не зна се име",
-                  note: "Погинуо у Првом свјетском рату",
-                  theme: "jovo",
-                  children: []
-                },
-                {
-                  id: "mileva-miladinova",
-                  name: "МИЛЕВА",
-                  surname: "МАКИВИЋ",
-                  godine: "",
-                  spouse: "",
-                  marriedSurname: "удана у Зечеве и Чулиће",
-                  note: "",
-                  theme: "jovo",
-                  children: []
-                }
-              ]
-            }
-          ]
-        },
-        {
-          id: "nikola-1",
-          name: "НИКОЛА",
-          surname: "МАКИВИЋ",
-          godine: "1867 - 1926",
-          spouse: "ПЕТРА",
-          spouses: [
-            "ЈОКА (1867 - 1910) 1. супруга",
-            "ПЕТРА рођ. ДРЉАЧА 2. супруга"
-          ],
-          marriedSurname: "",
-          note: "",
-          theme: "nikola",
-          children: [
-            {
-              id: "ostoja",
-              name: "ОСТОЈА",
-              surname: "МАКИВИЋ",
-              godine: "",
-              spouse: "ЂУЈА",
-              marriedSurname: "",
-              note: "",
-              theme: "nikola",
-              children: []
-            },
-            {
-              id: "stojan-dobrinka",
-              name: "СТОЈАН",
-              surname: "МАКИВИЋ",
-              godine: "12.08.1892 - 22.03.1962",
-              spouse: "ДОБРИНКА рођ. АДАМОВИЋ",
-              marriedSurname: "",
-              note: "",
-              theme: "nikola",
-              children: [
-                {
-                  id: "nikola-2",
-                  name: "НИКОЛА",
-                  surname: "МАКИВИЋ",
-                  godine: "30.07.1931. - 18.11.1994.",
-                  spouse: "Ширли (Shirley) рођ. MATTINGLY",
-                  marriedSurname: "",
-                  note: "",
-                  theme: "nikola",
-                  children: []
-                },
-                {
-                  id: "milica-stojanova",
-                  name: "МИЛИЦА",
-                  surname: "МАКИВИЋ",
-                  godine: "14.2.1923 - мај 1923",
-                  spouse: "",
-                  marriedSurname: "",
-                  note: "Умрла као мало дијете",
-                  theme: "nikola",
-                  children: []
-                }
-              ]
-            },
-            {
-              id: "jovo-2",
-              name: "ЈОВО",
-              surname: "МАКИВИЋ",
-              godine: "25.10.1896. - 04.05.1984.",
-              spouse: "РОСА (Rose) рођ. СЛАМА, чешког поријекла",
-              marriedSurname: "",
-              note: "У Америци",
-              theme: "nikola",
-              children: [
-                {
-                  id: "djordjo-dzordz",
-                  name: "ЂОРЂО (Џорџ / George)",
-                  surname: "МАКИВИЋ",
-                  godine: "15.08.1923. - 24.10.2010.",
-                  spouse: "СОФИЈА рођ. Узелац",
-                  marriedSurname: "",
-                  note: "",
-                  theme: "nikola",
-                  children: [
-                    {
-                      id: "dzordzin",
-                      name: "ЏОРЏИН (Georgene)",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      marriedSurname: "удана Кониг (Koenig)",
-                      note: "",
-                      theme: "nikola",
-                      children: []
-                    },
-                    {
-                      id: "pem",
-                      name: "ПЕМ (Pam)",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      marriedSurname: "удана Брнс (Burns)",
-                      note: "",
-                      theme: "nikola",
-                      children: []
-                    }
-                  ]
-                },
-                {
-                  id: "ana-koches",
-                  name: "АНА (Ann)",
-                  surname: "МАКИВИЋ",
-                  godine: "29.06.1922. - 09.01.1984.",
-                  spouse: "",
-                  marriedSurname: "удана Кочес (Koches)",
-                  note: "",
-                  theme: "nikola",
-                  children: []
-                },
-                {
-                  id: "helena-zimmerman",
-                  name: "ХЕЛЕНА (Helen)",
-                  surname: "МАКИВИЋ",
-                  godine: "25.10.1926. - 21.12.2013.",
-                  spouse: "",
-                  marriedSurname: "удана Цимерман (Zimmerman)",
-                  note: "",
-                  theme: "nikola",
-                  children: []
-                }
-              ]
-            },
-            {
-              id: "gojko-dara",
-              name: "ГОЈКО",
-              surname: "МАКИВИЋ",
-              godine: "1922 - 1995",
-              spouse: "ДАРА рођ. ВУЈАТОВИЋ (1926 - 2013)",
-              marriedSurname: "",
-              note: "",
-              theme: "gojko",
-              children: [
-                {
-                  id: "milan-dragica",
-                  name: "МИЛАН",
-                  surname: "МАКИВИЋ",
-                  godine: "04.01.1950. - 13.09.2013.",
-                  spouse: "ДРАГИЦА рођ. МИЛЕШЕВИЋ",
-                  marriedSurname: "",
-                  note: "",
-                  theme: "gojko",
-                  children: [
-                    {
-                      id: "zeljko-milena",
-                      name: "ЖЕЉКО",
-                      surname: "МАКИВИЋ",
-                      godine: "17.09.1972. - ",
-                      spouse: "МИЛЕНА рођ. ВАСИЉЕВИЋ",
-                      marriedSurname: "",
-                      note: "",
-                      theme: "gojko",
-                      children: [
-                        {
-                          id: "slavko-brankica",
-                          name: "СЛАВКО",
-                          surname: "МАКИВИЋ",
-                          godine: "07.06.1994. - ",
-                          spouse: "БРАНКИЦА рођ. КОНДИЋ",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "gojko",
-                          children: [
-                            {
-                              id: "milan-sin",
-                              name: "МИЛАН",
-                              surname: "МАКИВИЋ",
-                              godine: "16.06.2016. - ",
-                              spouse: "",
-                              marriedSurname: "",
-                              note: "",
-                              theme: "gojko",
-                              children: []
-                            },
-                            {
-                              id: "anastasija",
-                              name: "АНАСТАСИЈА",
-                              surname: "МАКИВИЋ",
-                              godine: "22.12.2020. - ",
-                              spouse: "",
-                              marriedSurname: "",
-                              note: "",
-                              theme: "gojko",
-                              children: []
-                            },
-                            {
-                              id: "milos-sin",
-                              name: "МИЛОШ",
-                              surname: "МАКИВИЋ",
-                              godine: "04.11.2022. - ",
-                              spouse: "",
-                              marriedSurname: "",
-                              note: "",
-                              theme: "gojko",
-                              children: []
-                            }
-                          ]
-                        },
-                        {
-                          id: "milan-milanka",
-                          name: "МИЛАН",
-                          surname: "МАКИВИЋ",
-                          godine: "27.02.1998. - ",
-                          spouse: "МИЛАНКА рођ. ЕРЦЕГ",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "gojko",
-                          children: [
-                            {
-                              id: "ivana",
-                              name: "ИВАНА",
-                              surname: "МАКИВИЋ",
-                              godine: "",
-                              spouse: "",
-                              marriedSurname: "",
-                              note: "",
-                              theme: "gojko",
-                              children: []
-                            },
-                            {
-                              id: "andjela",
-                              name: "АНЂЕЛА",
-                              surname: "МАКИВИЋ",
-                              godine: "",
-                              spouse: "",
-                              marriedSurname: "",
-                              note: "",
-                              theme: "gojko",
-                              children: []
-                            }
-                          ]
-                        },
-                        {
-                          id: "zeljana-grubor",
-                          name: "ЖЕЉАНА",
-                          surname: "МАКИВИЋ",
-                          godine: "25.03.2002. - ",
-                          spouse: "",
-                          marriedSurname: "удана ГРУБОР",
-                          note: "",
-                          theme: "gojko",
-                          children: []
-                        }
-                      ]
-                    },
-                    {
-                      id: "mirjana-licina",
-                      name: "МИРЈАНА",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      marriedSurname: "удана ЛИЧИНА",
-                      note: "",
-                      theme: "gojko",
-                      children: []
-                    }
-                  ]
-                },
-                {
-                  id: "ranko-jagoda",
-                  name: "РАНКО",
-                  surname: "МАКИВИЋ",
-                  godine: "1947 - 2019",
-                  spouse: "ЈАГОДА рођ. КУКАВИЦА",
-                  marriedSurname: "",
-                  note: "",
-                  theme: "gojko",
-                  children: [
-                    {
-                      id: "goran",
-                      name: "ГОРАН",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "СЛАВИЦА рођ. ЈАЗИЋ",
-                      marriedSurname: "",
-                      note: "",
-                      theme: "gojko",
-                      children: [
-                        {
-                          id: "milos-goranov",
-                          name: "МИЛОШ",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "gojko",
-                          children: []
-                        },
-                        {
-                          id: "sanja-goranova",
-                          name: "САЊА",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "gojko",
-                          children: []
-                        }
-                      ]
-                    },
-                    {
-                      id: "gordana-stupar",
-                      name: "ГОРДАНА",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      marriedSurname: "удана СТУПАР",
-                      note: "",
-                      theme: "gojko",
-                      children: []
-                    }
-                  ]
-                },
-                {
-                  id: "rosa-damjanic",
-                  name: "РОСА",
-                  surname: "МАКИВИЋ",
-                  godine: "",
-                  spouse: "",
-                  marriedSurname: "удана ДАМЈАНИЋ",
-                  note: "",
-                  theme: "gojko",
-                  children: []
-                }
-              ]
-            },
-            {
-              id: "mara-saponja",
-              name: "МАРА",
-              surname: "МАКИВИЋ",
-              godine: "1918 - 1996",
-              spouse: "",
-              marriedSurname: "удана ШАПОЊА",
-              note: "",
-              theme: "nikola",
-              children: []
-            },
-            {
-              id: "jelka-nikolina",
-              name: "ЈЕЛКА",
-              surname: "МАКИВИЋ",
-              godine: "",
-              spouse: "",
-              marriedSurname: "удана ТУБИН родила 4 дјеце (Никола, Ранко, Ђорђо, Љепа",
-              note: "",
-              theme: "nikola",
-              children: []
-            },
-            {
-              id: "vojin",
-              name: "ВОЈИН",
-              surname: "МАКИВИЋ",
-              godine: "1920 - 1942",
-              spouse: "МИКА (1918 - 1980)",
-              marriedSurname: "",
-              note: "на споменику се спомиње и сестра РАДОЈКА",
-              theme: "vojin",
-              children: [
-                {
-                  id: "drago",
-                  name: "ДРАГО",
-                  surname: "МАКИВИЋ",
-                  godine: "",
-                  spouse: "",
-                  marriedSurname: "",
-                  note: "",
-                  theme: "vojin",
-                  children: [
-                    {
-                      id: "zoran",
-                      name: "ЗОРАН",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      spouses: [
-                        "Биљана (1. супруга / прошла жена)",
-                        "Оља (садашња супруга)"
-                      ],
-                      marriedSurname: "",
-                      note: "У Америци",
-                      theme: "vojin",
-                      children: [
-                        {
-                          id: "zoran-cerka",
-                          name: "КАТАРИНА",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "Ћерка из 1. брака (са Биљаном); живи и ради у Америци, није удата",
-                          theme: "vojin",
-                          children: []
-                        },
-                        {
-                          id: "zoran-sin",
-                          name: "МАТЕЈ",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "Син из 2. брака (са Ољом)",
-                          theme: "vojin",
-                          children: []
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  id: "mileva-bogdanovic",
-                  name: "МИЛЕВА",
-                  surname: "МАКИВИЋ",
-                  godine: "",
-                  spouse: "",
-                  marriedSurname: "удата БОГДАНОВИЋ",
-                  note: "",
-                  theme: "vojin",
-                  children: [
-                    {
-                      id: "slavko-makivic",
-                      name: "СЛАВКО",
-                      surname: "МАКИВИЋ",
-                      godine: "",
-                      spouse: "",
-                      marriedSurname: "наставио презиме МАКИВИЋ",
-                      note: "",
-                      theme: "vojin",
-                      children: [
-                        {
-                          id: "nikola-slavkov",
-                          name: "НИКОЛА",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "vojin",
-                          children: []
-                        },
-                        {
-                          id: "ana-slavkova",
-                          name: "АНА",
-                          surname: "МАКИВИЋ",
-                          godine: "",
-                          spouse: "",
-                          marriedSurname: "",
-                          note: "",
-                          theme: "vojin",
-                          children: []
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    };
+      {
+        id: "stojak",
+        name: "СТОЈАК",
+        surname: "МАКИВИЋ",
+        godine: "02.09.1813. - 26.06.1899.",
+        spouse: "СТОЈА",
+        marriedSurname: "",
+        note: "",
+        theme: "root",
+        children: [
+          {
+            id: "jovo-1",
+            name: "ЈОВАН",
+            surname: "МАКИВИЋ",
+            godine: "06.01.1857. - 1901",
+            spouse: "ДЕВА (02.12.1864. - непознато)",
+            marriedSurname: "",
+            note: "",
+            theme: "jovo",
+            children: [
+              {
+                id: "miladin",
+                name: "МИЛАН",
+                surname: "МАКИВИЋ",
+                godine: "22.8.1886. - 1959",
+                spouse: "СТОЈА (11.5.1893. - 1960)",
+                marriedSurname: "",
+                note: "",
+                theme: "jovo",
+                children: [
+                  {
+                    id: "dusan-miladinov",
+                    name: "ДУШАН",
+                    surname: "МАКИВИЋ",
+                    godine: "23.06.1924. - 1945",
+                    spouse: "",
+                    marriedSurname: "",
+                    note: "Погинуо у Првом свјетском рату",
+                    theme: "jovo",
+                    children: []
+                  },
+                  {
+                    id: "mileva-miladinova",
+                    name: "МИЛЕВА",
+                    surname: "МАКИВИЋ",
+                    godine: "",
+                    spouse: "",
+                    marriedSurname: "удана у Зечеве и Чулиће",
+                    note: "",
+                    theme: "jovo",
+                    children: []
+                  }
+                ]
+              },
+              {
+                id: "lazo-jovanov",
+                name: "ЛАЗО",
+                surname: "МАКИВИЋ",
+                godine: "02.04.1884. - непознато",
+                spouse: "",
+                marriedSurname: "",
+                note: "",
+                theme: "jovo",
+                children: []
+              }
+            ]
+          },
+          {
+            id: "nikola-1",
+            name: "НИКОЛА",
+            surname: "МАКИВИЋ",
+            godine: "1867 - 04.02.1926.",
+            spouse: "ПЕТРА",
+            spouses: [
+              "ЈОКА (1867 - 1910) 1. супруга",
+              "ПЕТРА рођ. ДРЉАЧА 2. супруга"
+            ],
+            marriedSurname: "",
+            note: "",
+            theme: "nikola",
+            children: [
+              {
+                id: "ostoja",
+                name: "ОСТОЈА",
+                surname: "МАКИВИЋ",
+                godine: "",
+                spouse: "ЂУЈА",
+                marriedSurname: "",
+                note: "",
+                theme: "nikola",
+                children: []
+              },
+              {
+                id: "stojan-dobrinka",
+                name: "СТОЈАН",
+                surname: "МАКИВИЋ",
+                godine: "01.09.1890. - 22.03.1962.",
+                spouse: "ДОБРИНКА рођ. АДАМОВИЋ (11.4.1903. - 23.8.1974.)",
+                marriedSurname: "",
+                note: "У Америци од 1924.",
+                theme: "nikola",
+                children: [
+                  {
+                    id: "nikola-2",
+                    name: "НИКОЛА",
+                    surname: "МАКИВИЋ",
+                    godine: "30.07.1931. - 18.11.1994.",
+                    spouse: "Ширли (Shirley) рођ. MATTINGLY",
+                    marriedSurname: "",
+                    note: "",
+                    theme: "nikola",
+                    children: []
+                  },
+                  {
+                    id: "milica-stojanova",
+                    name: "МИЛИЦА",
+                    surname: "МАКИВИЋ",
+                    godine: "01.02.1923 - 15.04.1930.",
+                    spouse: "",
+                    marriedSurname: "",
+                    note: "Умрла као мало дијете",
+                    theme: "nikola",
+                    children: []
+                  }
+                ]
+              },
+              {
+                id: "jovo-2",
+                name: "ЈОВО",
+                surname: "МАКИВИЋ",
+                godine: "25.10.1896. - 04.05.1984.",
+                spouse: "РОСА/Rose (1900 - 25.3.1974.) рођ. СЛАМА, чешког поријекла",
+                spouses: [],
+                marriedSurname: "",
+                note: "У Америци од 1913.",
+                theme: "nikola",
+                children: [
+                  {
+                    id: "djordjo-dzordz",
+                    name: "ЂОРЂО (Џорџ / George)",
+                    surname: "МАКИВИЋ",
+                    godine: "15.08.1923. - 24.10.2010.",
+                    spouse: "СОФИЈА рођ. Узелац",
+                    marriedSurname: "",
+                    note: "",
+                    theme: "nikola",
+                    children: [
+                      {
+                        id: "dzordzin",
+                        name: "ЏОРЏИН (Georgene)",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        marriedSurname: "удана Кониг (Koenig)",
+                        note: "",
+                        theme: "nikola",
+                        children: []
+                      },
+                      {
+                        id: "pem",
+                        name: "ПЕМ (Pam)",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        marriedSurname: "удана Брнс (Burns)",
+                        note: "",
+                        theme: "nikola",
+                        children: []
+                      }
+                    ]
+                  },
+                  {
+                    id: "ana-koches",
+                    name: "АНА (Ann)",
+                    surname: "МАКИВИЋ",
+                    godine: "29.06.1922. - 09.01.1984.",
+                    spouse: "",
+                    marriedSurname: "удана Кочес (Koches)",
+                    note: "",
+                    theme: "nikola",
+                    children: []
+                  },
+                  {
+                    id: "helena-zimmerman",
+                    name: "ХЕЛЕНА (Helen)",
+                    surname: "МАКИВИЋ",
+                    godine: "25.10.1926. - 21.12.2013.",
+                    spouse: "",
+                    marriedSurname: "удана Цимерман (Zimmerman)",
+                    note: "",
+                    theme: "nikola",
+                    children: []
+                  }
+                ]
+              },
+              {
+                id: "gojko-dara",
+                name: "ГОЈКО",
+                surname: "МАКИВИЋ",
+                godine: "1922 - 1995",
+                spouse: "ДАРА рођ. ВУЈАТОВИЋ (1926 - 2013)",
+                marriedSurname: "",
+                note: "",
+                theme: "gojko",
+                children: [
+                  {
+                    id: "milan-dragica",
+                    name: "МИЛАН",
+                    surname: "МАКИВИЋ",
+                    godine: "04.01.1950. - 13.09.2013.",
+                    spouse: "ДРАГИЦА рођ. МИЛЕШЕВИЋ (20.01.1955. - )",
+                    marriedSurname: "",
+                    note: "",
+                    theme: "gojko",
+                    children: [
+                      {
+                        id: "zeljko-milena",
+                        name: "ЖЕЉКО",
+                        surname: "МАКИВИЋ",
+                        godine: "17.09.1972. - ",
+                        spouse: "МИЛЕНА рођ. ВАСИЉЕВИЋ",
+                        marriedSurname: "",
+                        note: "",
+                        theme: "gojko",
+                        children: [
+                          {
+                            id: "slavko-brankica",
+                            name: "СЛАВКО",
+                            surname: "МАКИВИЋ",
+                            godine: "07.06.1994. - ",
+                            spouse: "БРАНКИЦА рођ. КОНДИЋ",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "gojko",
+                            children: [
+                              {
+                                id: "milan-sin",
+                                name: "МИЛАН",
+                                surname: "МАКИВИЋ",
+                                godine: "16.06.2016. - ",
+                                spouse: "",
+                                marriedSurname: "",
+                                note: "",
+                                theme: "gojko",
+                                children: []
+                              },
+                              {
+                                id: "anastasija",
+                                name: "АНАСТАСИЈА",
+                                surname: "МАКИВИЋ",
+                                godine: "22.12.2020. - ",
+                                spouse: "",
+                                marriedSurname: "",
+                                note: "",
+                                theme: "gojko",
+                                children: []
+                              },
+                              {
+                                id: "milos-sin",
+                                name: "МИЛОШ",
+                                surname: "МАКИВИЋ",
+                                godine: "04.11.2022. - ",
+                                spouse: "",
+                                marriedSurname: "",
+                                note: "",
+                                theme: "gojko",
+                                children: []
+                              }
+                            ]
+                          },
+                          {
+                            id: "milan-milanka",
+                            name: "МИЛАН",
+                            surname: "МАКИВИЋ",
+                            godine: "27.02.1998. - ",
+                            spouse: "МИЛАНКА рођ. ЕРЦЕГ",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "gojko",
+                            children: [
+                              {
+                                id: "ivana",
+                                name: "ИВАНА",
+                                surname: "МАКИВИЋ",
+                                godine: "15.11.2022. - ",
+                                spouse: "",
+                                marriedSurname: "",
+                                note: "",
+                                theme: "gojko",
+                                children: []
+                              },
+                              {
+                                id: "andjela",
+                                name: "АНЂЕЛА",
+                                surname: "МАКИВИЋ",
+                                godine: "",
+                                spouse: "",
+                                marriedSurname: "",
+                                note: "",
+                                theme: "gojko",
+                                children: []
+                              }
+                            ]
+                          },
+                          {
+                            id: "zeljana-grubor",
+                            name: "ЖЕЉАНА",
+                            surname: "МАКИВИЋ",
+                            godine: "25.03.2002. - ",
+                            spouse: "",
+                            marriedSurname: "удана за ГОРАНА ГРУБОРА",
+                            note: "родила му два сина ЛАЗАРА и НЕБОЈШУ",
+                            theme: "gojko",
+                            children: []
+                          }
+                        ]
+                      },
+                      {
+                        id: "mirjana-licina",
+                        name: "МИРЈАНА",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        marriedSurname: "удана за СИМУ ЛИЧИНУ",
+                        note: "родила му два син СИНИШУ и НИКОЛУ",
+                        theme: "gojko",
+                        children: []
+                      }
+                    ]
+                  },
+                  {
+                    id: "ranko-jagoda",
+                    name: "РАНКО",
+                    surname: "МАКИВИЋ",
+                    godine: "1947 - 2019",
+                    spouse: "ЈАГОДА рођ. КУКАВИЦА (1951. - )",
+                    marriedSurname: "",
+                    note: "",
+                    theme: "gojko",
+                    children: [
+                      {
+                        id: "goran",
+                        name: "ГОРАН",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "СЛАВИЦА рођ. ЈАЗИЋ",
+                        marriedSurname: "",
+                        note: "",
+                        theme: "gojko",
+                        children: [
+                          {
+                            id: "milos-goranov",
+                            name: "МИЛОШ",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "gojko",
+                            children: []
+                          },
+                          {
+                            id: "sanja-goranova",
+                            name: "САЊА",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "gojko",
+                            children: []
+                          }
+                        ]
+                      },
+                      {
+                        id: "gordana-stupar",
+                        name: "ГОРДАНА",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        marriedSurname: "удана за РАНКА СТУПАРА",
+                        note: "родила му двоје дјеце ЗОРАНА и РАНКУ",
+                        theme: "gojko",
+                        children: []
+                      }
+                    ]
+                  },
+                  {
+                    id: "rosa-damjanic",
+                    name: "РОСА",
+                    surname: "МАКИВИЋ",
+                    godine: "",
+                    spouse: "",
+                    marriedSurname: "удана за МИЋУ ДАМЈАНИЋА",
+                    note: "родила му двоје дјеце БОРУ и БИЉАНУ",
+                    theme: "gojko",
+                    children: []
+                  }
+                ]
+              },
+              {
+                id: "mara-saponja",
+                name: "МАРА",
+                surname: "МАКИВИЋ",
+                godine: "04.06.1918. - непознато",
+                spouse: "",
+                marriedSurname: "удана ШАПОЊА",
+                note: "родила ГОЈКА",
+                theme: "nikola",
+                children: []
+              },
+              {
+                id: "jelka-nikolina",
+                name: "ЈЕЛЕНА",
+                surname: "МАКИВИЋ",
+                godine: "11.08.1901. - непознато",
+                spouse: "",
+                marriedSurname: "удана ТУБИН",
+                note: "родила ЂОРЂУ",
+                theme: "nikola",
+                children: []
+              },
+              {
+                id: "vojin",
+                name: "ВОЈИН",
+                surname: "МАКИВИЋ",
+                godine: "29.03.1920. - 1942",
+                spouse: "МИКА/МИЛКА (1918 - 1980)",
+                marriedSurname: "",
+                note: "",
+                theme: "vojin",
+                children: [
+                  {
+                    id: "drago",
+                    name: "ДРАГО",
+                    surname: "МАКИВИЋ",
+                    godine: "",
+                    spouse: "",
+                    marriedSurname: "",
+                    note: "",
+                    theme: "vojin",
+                    children: [
+                      {
+                        id: "zoran",
+                        name: "ЗОРАН",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        spouses: [
+                          "Биљана (1. супруга / прошла жена)",
+                          "Оља (садашња супруга)"
+                        ],
+                        marriedSurname: "",
+                        note: "У Америци",
+                        theme: "vojin",
+                        children: [
+                          {
+                            id: "zoran-cerka",
+                            name: "КАТАРИНА",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "Ћерка из 1. брака (са Биљаном); живи и ради у Америци, није удата",
+                            theme: "vojin",
+                            children: []
+                          },
+                          {
+                            id: "zoran-sin",
+                            name: "МАТЕЈ",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "Син из 2. брака (са Ољом)",
+                            theme: "vojin",
+                            children: []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    id: "mileva-bogdanovic",
+                    name: "МИЛЕВА",
+                    surname: "МАКИВИЋ",
+                    godine: "",
+                    spouse: "",
+                    marriedSurname: "удана РАДИЋ па БОГДАНОВИЋ",
+                    note: "",
+                    theme: "vojin",
+                    children: [
+                      {
+                        id: "slavko-makivic",
+                        name: "СЛАВКО",
+                        surname: "МАКИВИЋ",
+                        godine: "",
+                        spouse: "",
+                        marriedSurname: "наставио презиме МАКИВИЋ",
+                        note: "",
+                        theme: "vojin",
+                        children: [
+                          {
+                            id: "nikola-slavkov",
+                            name: "НИКОЛА",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "vojin",
+                            children: []
+                          },
+                          {
+                            id: "ana-slavkova",
+                            name: "АНА",
+                            surname: "МАКИВИЋ",
+                            godine: "",
+                            spouse: "",
+                            marriedSurname: "",
+                            note: "",
+                            theme: "vojin",
+                            children: []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 
     // Стање апликације
     const state = {
@@ -1515,7 +1538,6 @@
           marriedNeededW,
           noteNeededW
         );
-
         const prevDepthMax = maxWidthByDepth.get(depth) || 0;
         if (requiredCardW > prevDepthMax) {
           maxWidthByDepth.set(depth, requiredCardW);
